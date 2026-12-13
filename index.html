@@ -125,7 +125,6 @@ details summary{font-weight:700;color:var(--g);padding:6px 0;min-height:36px}
     <p class="sub" style="margin:0">문자 앱이 열리면 전송 버튼을 눌러야 답장이 완료됩니다.</p>
     <dl id="sumDl"></dl>
     <div class="row"><button class="btn alt" id="cpReply" type="button">답장 문구 복사</button><button class="btn alt" id="reSms" type="button">문자 앱 다시 열기</button></div>
-    <button class="btn out" id="icsBtn" type="button">📅 내 캘린더에 방문 일정 추가</button>
   </div>
 </section>
 
@@ -231,20 +230,12 @@ $("submitBtn").onclick=async()=>{
  if(r.rooms)rows.push(["다른방",`${r.rooms} · ${r.sizes}`]);
  if(r.oName)rows.push(["다른집",`${r.oName} / ${r.oPhone} / ${r.oAddr}`]);
  if(r.situ)rows.push(["집 상황",r.situ.replace(/\//g,", ")]);if(r.memo)rows.push(["요청사항",r.memo]);
- lastRec=r;$("icsBtn").classList.toggle("hide",!CU.visit);
- $("sumDl").innerHTML=rows.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("");
+  $("sumDl").innerHTML=rows.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("");
  $("sumCard").classList.add("on");$("sumCard").scrollIntoView({behavior:"smooth",block:"center"});
  toast("문자 앱을 여는 중... 전송 버튼을 눌러 주세요");
  setTimeout(()=>smsTo(REPLY_TXT),300)};
 $("cpReply").onclick=()=>copy(REPLY_TXT,"답장 문구를 복사했습니다");
 $("reSms").onclick=()=>smsTo(REPLY_TXT);
-
-/* ---------- 캘린더(.ics) ---------- */
-let lastRec=null;
-$("icsBtn").onclick=()=>{const v=CU.visit;if(!v)return toast("방문 일시가 없어 일정을 만들 수 없습니다");
- const d=new Date(v),e=new Date(+d+36e5),z=x=>String(x).padStart(2,"0"),f=x=>x.getFullYear()+z(x.getMonth()+1)+z(x.getDate())+"T"+z(x.getHours())+z(x.getMinutes())+"00";
- const t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CareVisit//KO","BEGIN:VEVENT","UID:"+Date.now()+"@carevisit","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(e),"SUMMARY:청호나이스 매트리스 케어 방문","DESCRIPTION:"+(lastRec?lastRec.first:""),"BEGIN:VALARM","TRIGGER:-PT3H","ACTION:DISPLAY","DESCRIPTION:방문 3시간 전","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar"}));a.download="care_visit.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 
 /* ---------- 상담사 문자 ---------- */
 function baseUrl(){const u=$("cUrl").value.trim();if(/^https?:\/\//i.test(u))return u.split("?")[0].split("#")[0];if(/^https?:/.test(location.protocol))return location.origin+location.pathname;return location.href.split("?")[0].split("#")[0]}
